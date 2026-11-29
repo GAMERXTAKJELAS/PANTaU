@@ -175,17 +175,6 @@
       <section id="view-history" class="view" hidden>
         <div class="card">
 
-          <!-- Only shown when printing / saving as PDF -->
-          <div class="print-only print-header">
-            <h2>PANTaU — Pemantauan Aktiviti Nadi dan TekAnan dalam Unit</h2>
-            <div class="print-meta">
-              <span>Name: <strong id="printName"></strong></span>
-              <span>IC number: <strong id="printIc"></strong></span>
-              <span>Age / Gender: <strong id="printAgeGender"></strong></span>
-              <span>Printed: <strong id="printDate"></strong></span>
-            </div>
-          </div>
-
           <div class="card__head no-print">
             <h2 class="card__title">All readings <span class="hint" id="historyCount"></span></h2>
             <div class="actions">
@@ -195,6 +184,33 @@
                 Print / Export PDF
               </button>
             </div>
+          </div>
+
+          <!-- Print settings. The printed report is built from these when Print is pressed. -->
+          <div class="print-options no-print">
+            <h3 class="subtitle">Print options</h3>
+            <div class="form-grid">
+              <div class="field">
+                <label for="printFrom">From date</label>
+                <input class="input" id="printFrom" type="date">
+              </div>
+              <div class="field">
+                <label for="printTo">To date</label>
+                <input class="input" id="printTo" type="date">
+              </div>
+              <div class="field">
+                <label for="printGroup">Group by</label>
+                <select class="input" id="printGroup">
+                  <option value="none">None</option>
+                  <option value="day">Day</option>
+                  <option value="week">Week (Mon–Sun)</option>
+                  <option value="month">Month</option>
+                </select>
+              </div>
+            </div>
+            <label class="check"><input type="checkbox" id="printNewPage" disabled><span>Start each group on a new page</span></label>
+            <p class="hint" id="printSummary">Leave the dates empty to print all readings.</p>
+            <p class="field__error" id="printError" hidden></p>
           </div>
 
           <p class="empty" id="historyEmpty">Loading readings…</p>
@@ -207,10 +223,9 @@
                   <th class="num">No.</th>
                   <th>Date</th>
                   <th>Time</th>
-                  <th class="num">BP Reading 1<small>sys/dia · BPM</small></th>
-                  <th class="num">BP Reading 2<small>sys/dia · BPM</small></th>
-                  <th class="num">SpO₂<small>%</small></th>
-                  <th class="num">Pulse<small>bpm</small></th>
+                  <th class="num">BP Reading 1<small>sys/dia mmHg · BPM</small></th>
+                  <th class="num">BP Reading 2<small>sys/dia mmHg · BPM</small></th>
+                  <th class="num">Oximeter<small>SpO₂ % · BPM</small></th>
                   <th class="num">Glucose</th>
                   <th>Note</th>
                 </tr>
@@ -335,6 +350,9 @@
       </div>
     </div>
   </template>
+
+  <!-- The printed report is built here when Print is pressed (kept off-screen) -->
+  <div id="printRoot" class="print-root" aria-hidden="true"></div>
 
   <script src="common.js"></script>
   <script src="dashboard.js"></script>

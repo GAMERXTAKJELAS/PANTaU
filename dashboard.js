@@ -35,6 +35,8 @@
   var reloadAgain = false;
   var lastLoaded = 0;
   var draft = null;
+  var patientAgeText = '—';
+  var patientGender = '—';
 
   /* ---------- Errors ---------- */
   function handleError(err, container) {
@@ -74,9 +76,8 @@
     $('ptAge').textContent = ageText;
     $('ptGender').textContent = gender || '—';
 
-    $('printName').textContent = me.name;
-    $('printIc').textContent = P.formatIC(me.ic);
-    $('printAgeGender').textContent = ageText + ' / ' + (gender || '—');
+    patientAgeText = ageText;
+    patientGender = gender || '—';
 
     titles.dashboard[1] = 'Hello, ' + me.name + '. ' + titles.dashboard[1];
     $('pageSub').textContent = titles.dashboard[1];
@@ -522,6 +523,11 @@
     return sys == null ? '—' : sys + '/' + dia + ' · ' + bpm;
   }
 
+  // SpO₂ and pulse come from the same device at the same moment, so they share one cell: "94 · 33".
+  function oximeterText(r) {
+    return r.spo2 == null ? '—' : r.spo2 + ' · ' + r.oximeter_bpm;
+  }
+
   function glucoseText(r) {
     if (r.glucose_value == null) return '—';
     var v = r.glucose_unit === 'mmol/L' ? Number(r.glucose_value).toFixed(1) : String(Math.round(r.glucose_value));
@@ -592,8 +598,7 @@
       cell(w.time),
       cell(bpText(r.bp1_systolic, r.bp1_diastolic, r.bp1_bpm), 'num', r.bp1_systolic != null ? readingTime(r, 'bp1_at', true) : ''),
       cell(bpText(r.bp2_systolic, r.bp2_diastolic, r.bp2_bpm), 'num', r.bp2_systolic != null ? readingTime(r, 'bp2_at', false) : ''),
-      cell(r.spo2 == null ? '—' : String(r.spo2), 'num', r.spo2 != null ? readingTime(r, 'oximeter_at', true) : ''),
-      cell(r.oximeter_bpm == null ? '—' : String(r.oximeter_bpm), 'num', r.oximeter_bpm != null ? readingTime(r, 'oximeter_at', true) : ''),
+      cell(oximeterText(r), 'num', r.spo2 != null ? readingTime(r, 'oximeter_at', true) : ''),
       cell(glucoseText(r), 'num', r.glucose_value != null ? readingTime(r, 'glucose_at', true) : '')
     );
 
@@ -711,6 +716,7 @@
 
     renderLatest();
     renderHistory();
+    updatePrintSummary();
     if (manual) buttons.forEach(function (btn) { P.setBusy(btn, false); });
     loading = false;
     if (reloadAgain) { reloadAgain = false; loadReadings(); }
@@ -729,14 +735,278 @@
     if (document.visibilityState === 'visible') loadReadings();
   }, REFRESH_MS);
 
-  /* ---------- Print / Export PDF ---------- */
+  /* ---------- Print / Export PDF ----------
+     The printed report is built here as A4 portrait pages. Because the site decides where each page ends,
+     the page numbers are always right, and the browser's own header and footer (page title and web address)
+     are switched off with a zero page margin. The report shows no app name. */
+  var PRINT_TITLE = 'Health Readings Report';
+  var PAGE_MM = 296;          // height of one printed page (A4 is 297 mm)
+  var PAGE_TOP_MM = 12;
+  var PAGE_FOOTER_MM = 18;
+  var PAGE_SAFETY_MM = 5;
+  var PX_PER_MM = 96 / 25.4;
+  var PRINT_COLS_MM = [21, 16, 30, 30, 26, 25, 38]; // Date, Time, BP 1, BP 2, Oximeter, Glucose, Note = 186 mm
+  var savedTitle = null;
+  var keyFormat = new Intl.DateTimeFormat('en-CA', { timeZone: P.TIMEZONE, year: 'numeric', month: '2-digit', day: '2-digit' });
+
+  function el(tag, className, text) {
+    var node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text != null) node.textContent = text;
+    return node;
+  }
+
+  function entryDate(r) { return P.toDate(r.measured_at || r.created_at); }
+
+  // Malaysia date of an entry as YYYY-MM-DD, the same format a calendar input gives.
+  function dateKey(d) {
+    var p = {};
+    keyFormat.formatToParts(d).forEach(function (part) { p[part.type] = part.value; });
+    return p.year + '-' + p.month + '-' + p.day;
+  }
+
+  function keyToDate(key) { return new Date(key + 'T12:00:00Z'); }
+  function isoKey(d) { return d.toISOString().slice(0, 10); }
+  function keyText(key, options) {
+    return keyToDate(key).toLocaleDateString('en-GB', Object.assign({ timeZone: 'UTC' }, options));
+  }
+  function shortDate(key) { return keyText(key, { day: '2-digit', month: 'short', year: 'numeric' }); }
+
+  // Which day / week (Monday to Sunday) / month an entry belongs to.
+  function groupOf(key, mode) {
+    if (mode === 'day') {
+      return { id: key, label: keyText(key, { weekday: 'long', day: '2-digit', month: 'short', year: 'numeric' }) };
+    }
+    if (mode === 'week') {
+      var start = keyToDate(key);
+      start.setUTCDate(start.getUTCDate() - ((start.getUTCDay() + 6) % 7));
+      var end = new Date(start.getTime());
+      end.setUTCDate(end.getUTCDate() + 6);
+      var s = isoKey(start);
+      var e = isoKey(end);
+      var startText = s.slice(0, 4) === e.slice(0, 4) ? keyText(s, { day: '2-digit', month: 'short' }) : shortDate(s);
+      return { id: s, label: 'Week of ' + startText + ' – ' + shortDate(e) };
+    }
+    return { id: key.slice(0, 7), label: keyText(key.slice(0, 7) + '-01', { month: 'long', year: 'numeric' }) };
+  }
+
+  // Entries inside the dates picked on the calendar (empty = all), newest first.
+  function printEntries() {
+    var from = $('printFrom').value;
+    var to = $('printTo').value;
+    return readings.filter(function (r) {
+      var d = entryDate(r);
+      if (!d) return false;
+      var key = dateKey(d);
+      return (!from || key >= from) && (!to || key <= to);
+    });
+  }
+
+  function updatePrintSummary() {
+    var from = $('printFrom').value;
+    var to = $('printTo').value;
+    var mode = $('printGroup').value;
+    $('printNewPage').disabled = mode === 'none';
+    if (mode === 'none') $('printNewPage').checked = false;
+
+    if (from && to && from > to) {
+      $('printError').textContent = 'The From date must not be after the To date.';
+      $('printError').hidden = false;
+      $('printSummary').textContent = '';
+      return;
+    }
+    $('printError').hidden = true;
+    var n = printEntries().length;
+    $('printSummary').textContent = (!from && !to ? 'All readings will print: ' : 'In the chosen dates: ') + n + (n === 1 ? ' entry.' : ' entries.');
+  }
+
+  ['printFrom', 'printTo', 'printGroup'].forEach(function (id) {
+    $(id).addEventListener('change', updatePrintSummary);
+  });
+
+  function valueCell(value, time) {
+    var td = el('td', 'c');
+    td.append(el('span', 'pv', value));
+    if (time) td.append(el('span', 'pt', time));
+    return td;
+  }
+
+  function printRow(r, alt) {
+    var tr = el('tr', alt ? 'alt' : '');
+    var d = entryDate(r);
+    tr.append(
+      el('td', null, d ? P.formatDate(d) : '—'),
+      el('td', null, d ? P.formatTime(d) : '—'),
+      valueCell(bpText(r.bp1_systolic, r.bp1_diastolic, r.bp1_bpm), r.bp1_systolic != null ? readingTime(r, 'bp1_at', true) : ''),
+      valueCell(bpText(r.bp2_systolic, r.bp2_diastolic, r.bp2_bpm), r.bp2_systolic != null ? readingTime(r, 'bp2_at', false) : ''),
+      valueCell(oximeterText(r), r.spo2 != null ? readingTime(r, 'oximeter_at', true) : ''),
+      valueCell(glucoseText(r), r.glucose_value != null ? readingTime(r, 'glucose_at', true) : ''),
+      el('td', null, r.note || '—')
+    );
+    return tr;
+  }
+
+  function printHead() {
+    var thead = el('thead');
+    var tr = el('tr');
+    [
+      ['Date', ''], ['Time', ''],
+      ['BP Reading 1', 'sys/dia mmHg · BPM'], ['BP Reading 2', 'sys/dia mmHg · BPM'],
+      ['Oximeter', 'SpO₂ % · BPM'], ['Glucose', 'mmol/L or mg/dL'], ['Note', '']
+    ].forEach(function (h) {
+      var th = el('th', null, h[0]);
+      if (h[1]) th.append(el('small', null, h[1]));
+      tr.append(th);
+    });
+    thead.append(tr);
+    return thead;
+  }
+
+  function printTable(rows) {
+    var table = el('table', 'print-table');
+    var cols = document.createElement('colgroup');
+    PRINT_COLS_MM.forEach(function (w) {
+      var col = document.createElement('col');
+      col.style.width = w + 'mm';
+      cols.append(col);
+    });
+    var tbody = el('tbody');
+    rows.forEach(function (tr) { tbody.append(tr); });
+    table.append(cols, printHead(), tbody);
+    return table;
+  }
+
+  function printHeader(entries) {
+    var head = el('div', 'pr-head');
+    head.append(el('div', 'pr-title', PRINT_TITLE));
+    var meta = el('div', 'pr-meta');
+    var now = new Date();
+    [
+      ['Name', me.name],
+      ['IC number', P.formatIC(me.ic)],
+      ['Age / Gender', patientAgeText + ' / ' + patientGender],
+      ['Printed', P.formatDate(now) + ', ' + P.formatTime(now)]
+    ].forEach(function (pair) {
+      var line = el('div', null, pair[0] + ': ');
+      line.append(el('strong', null, pair[1]));
+      meta.append(line);
+    });
+    head.append(meta);
+    var newest = entryDate(entries[0]);
+    var oldest = entryDate(entries[entries.length - 1]);
+    head.append(el('div', 'pr-period', 'Period: ' + P.formatDate(oldest) + ' – ' + P.formatDate(newest) + ' · ' + entries.length + (entries.length === 1 ? ' entry' : ' entries')));
+    return head;
+  }
+
+  // Builds the A4 pages inside #printRoot. Returns false when there is nothing to print.
+  function buildPrintReport() {
+    var root = $('printRoot');
+    root.replaceChildren();
+    document.body.classList.remove('print-ready');
+
+    var entries = printEntries();
+    if (!entries.length) return false;
+
+    var mode = $('printGroup').value;
+    var newPageEach = mode !== 'none' && $('printNewPage').checked;
+
+    // 1. Rows and group headings, newest first
+    var items = [];
+    var group = null;
+    entries.forEach(function (r, i) {
+      if (mode !== 'none') {
+        var g = groupOf(dateKey(entryDate(r)), mode);
+        if (!group || group.id !== g.id) {
+          group = { id: g.id, label: g.label, count: 0 };
+          items.push({ type: 'group', group: group });
+        }
+        group.count += 1;
+      }
+      items.push({ type: 'row', tr: printRow(r, i % 2 === 1) });
+    });
+    items.forEach(function (item) {
+      if (item.type !== 'group') return;
+      var tr = el('tr', 'group-row');
+      var td = el('td', null, item.group.label);
+      td.colSpan = PRINT_COLS_MM.length;
+      td.append(el('span', null, ' · ' + item.group.count + (item.group.count === 1 ? ' entry' : ' entries')));
+      tr.append(td);
+      item.tr = tr;
+    });
+
+    // 2. Measure every row once, in the same layout the printed page uses
+    var header = printHeader(entries);
+    var probe = el('div', 'print-page print-probe');
+    var probeTable = printTable(items.map(function (item) { return item.tr; }));
+    probe.append(header, probeTable);
+    root.append(probe);
+    var headerH = header.offsetHeight + (parseFloat(getComputedStyle(header).marginBottom) || 0);
+    var theadH = probeTable.tHead.offsetHeight;
+    items.forEach(function (item) { item.h = item.tr.offsetHeight; });
+
+    // 3. Split into pages
+    var capacity = (PAGE_MM - PAGE_TOP_MM - PAGE_FOOTER_MM - PAGE_SAFETY_MM) * PX_PER_MM;
+    var pages = [];
+    var used = 0;
+    function startPage() {
+      pages.push([]);
+      used = theadH + (pages.length === 1 ? headerH : 0);
+    }
+    startPage();
+    items.forEach(function (item, i) {
+      var need = item.h;
+      if (item.type === 'group') {
+        if (newPageEach && pages[pages.length - 1].length) startPage();
+        else if (items[i + 1]) need += items[i + 1].h; // keep a heading together with its first row
+      }
+      if (used + need > capacity && pages[pages.length - 1].length) startPage();
+      pages[pages.length - 1].push(item.tr);
+      used += item.h;
+    });
+
+    // 4. Build the pages with a footer on each: name, IC and page number
+    root.replaceChildren();
+    pages.forEach(function (rows, index) {
+      var page = el('section', 'print-page');
+      if (index === 0) page.append(printHeader(entries));
+      page.append(printTable(rows));
+      var footer = el('div', 'pr-footer');
+      footer.append(
+        el('span', null, me.name + ' · IC ' + P.formatIC(me.ic)),
+        el('span', null, 'Page ' + (index + 1) + ' of ' + pages.length)
+      );
+      page.append(footer);
+      root.append(page);
+    });
+
+    // A neutral page title also names a saved PDF file, for example "Health Readings 2026-11-25"
+    if (savedTitle === null) savedTitle = document.title;
+    document.title = 'Health Readings ' + dateKey(new Date());
+    document.body.classList.add('print-ready');
+    return true;
+  }
+
+  function cleanupPrint() {
+    document.body.classList.remove('print-ready');
+    $('printRoot').replaceChildren();
+    if (savedTitle !== null) { document.title = savedTitle; savedTitle = null; }
+  }
+
+  window.addEventListener('beforeprint', function () { buildPrintReport(); });
+  window.addEventListener('afterprint', cleanupPrint);
+
   $('printBtn').addEventListener('click', function () {
+    updatePrintSummary();
+    if (!$('printError').hidden) return;
     if (!readings.length) {
       P.showAlert(alertBox, 'info', 'There are no readings to print yet.');
       return;
     }
-    var now = new Date();
-    $('printDate').textContent = P.formatDate(now) + ', ' + P.formatTime(now);
+    if (!buildPrintReport()) {
+      P.showAlert(alertBox, 'info', 'There are no readings in the chosen dates.');
+      return;
+    }
+    P.clearAlert(alertBox);
     window.print();
   });
 

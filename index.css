@@ -463,43 +463,85 @@ td.note { white-space: normal; min-width: 150px; }
 .site-footer { padding: 2rem 0 2.5rem; border-top: 1px solid var(--cffy-theme-surface-a20); text-align: center; font-size: 0.88rem; color: var(--text-muted); }
 .site-footer p + p { margin-top: 0.5rem; }
 
-/* ---------- Print (Print / Export PDF): always light, same on every device ---------- */
-.print-only { display: none; }
+/* ---------- Print options (screen) ---------- */
+.print-options { margin-bottom: 1rem; padding: 1rem; background: var(--cffy-theme-surface-a0); border-radius: 12px; }
+.print-options .subtitle { margin-top: 0; }
+.print-options .hint { margin-top: 0.6rem; }
+.print-options .field__error { margin-top: 0.4rem; }
+.check { display: flex; align-items: center; gap: 0.6rem; margin-top: 0.9rem; font-weight: 600; }
+.check input { width: 20px; height: 20px; accent-color: var(--cffy-theme-primary-a20); }
+.check input:disabled + span { opacity: 0.5; }
+
+/* ---------- Printed report: A4 portrait, always light, built by dashboard.js ---------- */
+/* Kept off-screen (but laid out, so rows can be measured) until the report is printed. */
+.print-root { position: absolute; left: -10000px; top: 0; width: 210mm; visibility: hidden; pointer-events: none; }
+.print-page {
+  position: relative;
+  box-sizing: border-box;
+  width: 210mm;
+  height: 296mm;
+  padding: 12mm 12mm 18mm;
+  overflow: hidden;
+  background: #fff;
+  color: #000;
+  font-family: var(--font);
+  font-size: 10.5pt;
+  line-height: 1.35;
+  break-after: page;
+  page-break-after: always;
+}
+.print-page:last-child { break-after: auto; page-break-after: auto; }
+.print-probe { height: auto; overflow: visible; break-after: auto; page-break-after: auto; }
+
+.pr-head { margin-bottom: 4mm; }
+.pr-title { font-size: 18pt; font-weight: 800; line-height: 1.2; }
+.pr-meta { display: grid; grid-template-columns: 1fr 1fr; gap: 1mm 6mm; margin-top: 2.5mm; font-size: 10.5pt; }
+.pr-period { margin-top: 2.5mm; padding-bottom: 2.5mm; border-bottom: 0.5mm solid #000; font-size: 10pt; color: #222; }
+
+.print-table { width: 186mm; min-width: 0; border-collapse: collapse; table-layout: fixed; font-size: 10pt; }
+.print-table th, .print-table td {
+  padding: 1.4mm 1.5mm;
+  border: 0.25mm solid #666;
+  vertical-align: middle;
+  text-align: left;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  color: #000;
+}
+.print-table thead { display: table-header-group; }
+.print-table thead th { background: #e3ecec; font-size: 8.5pt; font-weight: 800; letter-spacing: 0.02em; line-height: 1.2; text-transform: uppercase; }
+.print-table thead th:nth-child(n+3):nth-child(-n+6) { text-align: center; }
+.print-table th small { display: block; margin-top: 0.4mm; font-size: 7pt; font-weight: 600; letter-spacing: 0; text-transform: none; color: #222; }
+.print-table tbody tr, .print-table tbody tr:nth-child(even) { background: #fff; break-inside: avoid; }
+.print-table tbody tr.alt { background: #f1f4f4; }
+.print-table tbody tr:last-child td { border-bottom: 0.25mm solid #666; }
+.print-table td.c { text-align: center; }
+.pv { display: block; font-size: 11pt; font-weight: 800; }
+.pt { display: block; margin-top: 0.4mm; font-size: 8.5pt; font-weight: 600; color: #333; }
+.print-table tr.group-row td { padding: 2mm; background: #cfd8d8; font-size: 10pt; font-weight: 800; text-align: left; }
+.print-table tr.group-row td span { font-weight: 600; }
+
+.pr-footer {
+  position: absolute;
+  left: 12mm;
+  right: 12mm;
+  bottom: 7mm;
+  display: flex;
+  justify-content: space-between;
+  gap: 6mm;
+  padding-top: 1.5mm;
+  border-top: 0.25mm solid #666;
+  font-size: 9pt;
+  color: #222;
+}
 
 @media print {
-  :root, :root[data-theme="dark"] {
-    color-scheme: light;
-    --text: #000;
-    --text-muted: #333;
-    --stripe: #fff;
-    --page-bg: #fff;
-    --cffy-theme-surface-a0: #fff;
-    --cffy-theme-surface-a10: #fff;
-    --cffy-theme-surface-a20: #ddd;
-    --cffy-theme-surface-a30: #bbb;
-    --cffy-theme-info-a20: #fff;
-  }
-  @page { size: A4 landscape; margin: 12mm; }
-  body { background: #fff; color: #000; font-size: 11pt; }
-  .sidebar, .topbar, .mobile-brand, .no-print, #view-dashboard, #alertArea { display: none !important; }
-  .app { display: block; }
-  .main { padding: 0; }
-  .card { padding: 0; background: #fff; }
-  .print-only { display: block; }
-  .print-header { margin-bottom: 12px; padding-bottom: 8px; border-bottom: 2px solid #000; }
-  .print-header h2 { font-size: 15pt; }
-  .print-meta { display: grid; grid-template-columns: repeat(2, 1fr); gap: 2px 16px; margin-top: 6px; font-size: 10pt; }
-  .table-wrap { overflow: visible; border: 0; }
-  table { min-width: 0; font-size: 9.5pt; }
-  th, td { padding: 0.3rem 0.4rem; white-space: normal; border: 1px solid #888; color: #000; }
-  thead { display: table-header-group; }
-  thead th { background: #e9f2f2 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  tbody tr:nth-child(even) { background: #fff; }
-  tr { break-inside: avoid; }
-  .history-cards { display: none !important; }
-  .history-table { display: block !important; }
-  th small { color: #000; }
-  .tag { padding: 0; background: none; font-weight: 400; }
+  /* A zero page margin stops the browser printing its own header and footer (page title and web address). */
+  @page { size: A4 portrait; margin: 0; }
+  html, body { margin: 0; padding: 0; background: #fff !important; color-scheme: light; }
+  .app { display: none !important; }
+  body.print-ready .print-root { position: static; left: auto; top: auto; width: auto; visibility: visible; }
+  .print-root, .print-root * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
 
 /* ---------- Responsive ---------- */
