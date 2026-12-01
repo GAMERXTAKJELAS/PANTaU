@@ -35,10 +35,16 @@ PANTaU allows users to log vitals readings alongside contextual notes, keep a ti
 * **Contextual Notes (Optional):** Choose a preset (*Before Eating*, *After Eating*, *Fasting*, *Sleeping*, *Woke Up Early Morning*, *Lying Down*, *Sitting*, *Relaxing*, *Walking*, *Running*) or type a custom note.
 * **Automatic Timestamping:** Every reading is time-stamped automatically (when it is saved for now, or when submitted) and shown in Malaysia time (UTC+8).
 
+### Graph (User Dashboard)
+* **Readings Over Time:** One line chart under the latest readings. Systolic, diastolic and SpO₂ use the left axis (mmHg and %), glucose uses the right axis (mmol/L). Each reading is a labelled point, and a device with no data in the period is left out.
+* **Periods:** Last 7 days (default), Last 30 days, or All.
+* **Details on Hover/Tap:** Value, exact time, reading number, pulse and note.
+* **Readable in Black and White:** Each line has its own marker shape and line style. It is drawn as inline SVG, with no external library, and follows the light/dark theme.
+
 ### History & Reporting
 * **Personal History Log:** Shows every submission, newest first, with date, time, all device readings and the note. A table on computers and cards on phones.
 * **Auto Refresh:** Data refreshes after saving, when returning to the page, every minute, and with a Refresh button.
-* **Print & PDF Export:** A fixed A4 landscape table layout that looks the same on every device.
+* **Print & PDF Export:** A fixed A4 portrait layout that looks the same on every device, with From/To dates, optional grouping by day, week or month, page numbers, and an optional graph on the first page. The app name is not printed.
 
 ### Administrative Oversight (Planned)
 * **User Directory:** List registered users with database error handling.

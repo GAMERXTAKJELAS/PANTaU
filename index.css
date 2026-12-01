@@ -472,6 +472,72 @@ td.note { white-space: normal; min-width: 150px; }
 .check input { width: 20px; height: 20px; accent-color: var(--cffy-theme-primary-a20); }
 .check input:disabled + span { opacity: 0.5; }
 
+/* ---------- Graph ---------- */
+.graph-card { margin-top: 1.25rem; }
+.seg { display: inline-flex; flex-wrap: wrap; gap: 3px; padding: 3px; background: var(--cffy-theme-surface-a0); border-radius: 10px; }
+.seg button { min-height: 36px; padding: 0.3rem 0.85rem; border: 0; border-radius: 8px; background: transparent; color: var(--text-muted); font-weight: 700; cursor: pointer; }
+.seg button:hover { background: var(--cffy-theme-surface-tonal-a10); }
+.seg button[aria-pressed="true"] { background: var(--cffy-theme-primary-a20); color: var(--cffy-theme-dark-a0); }
+.chart-box { position: relative; width: 100%; }
+.chart-tip { position: absolute; z-index: 5; max-width: 250px; padding: 0.5rem 0.7rem; background: var(--cffy-theme-surface-a0); color: var(--text); border: 1px solid var(--cffy-theme-surface-a40); border-radius: 10px; box-shadow: var(--shadow); font-size: 0.82rem; line-height: 1.35; pointer-events: none; }
+.chart-tip strong { display: block; font-size: 0.95rem; }
+.chart-tip span { display: block; color: var(--text-muted); }
+#chartNote { margin-top: 0.6rem; }
+
+.chart {
+  display: block;
+  touch-action: pan-y;
+  font-family: var(--font);
+  --ch-text: #111818;
+  --ch-muted: #4b5757;
+  --ch-grid: #d7d7d7;
+  --ch-axis: #8a9494;
+  --ch-bg: #f2f2f2;
+  --ch-sys: #c2410c;
+  --ch-dia: #1d4ed8;
+  --ch-spo2: #15803d;
+  --ch-glu: #7e22ce;
+}
+:root[data-theme="dark"] .chart {
+  --ch-text: #f4f4f5;
+  --ch-muted: #a9b1b1;
+  --ch-grid: #393939;
+  --ch-axis: #7d7d7d;
+  --ch-bg: #252525;
+  --ch-sys: #ff9b54;
+  --ch-dia: #74c0fc;
+  --ch-spo2: #8ce99a;
+  --ch-glu: #e599f7;
+}
+/* The printed report is always light, whatever the screen theme */
+.print-root .chart,
+:root[data-theme="dark"] .print-root .chart {
+  --ch-text: #000;
+  --ch-muted: #222;
+  --ch-grid: #cfcfcf;
+  --ch-axis: #333;
+  --ch-bg: #fff;
+  --ch-sys: #c2410c;
+  --ch-dia: #1d4ed8;
+  --ch-spo2: #15803d;
+  --ch-glu: #7e22ce;
+}
+.ch-grid { stroke: var(--ch-grid); stroke-width: 1; }
+.ch-axis { stroke: var(--ch-axis); stroke-width: 1; }
+.ch-line { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.ch-tick { fill: var(--ch-muted); font-size: 11px; }
+.ch-axis-title { fill: var(--ch-muted); font-size: 11px; font-weight: 700; }
+.ch-legend { fill: var(--ch-text); font-size: 12px; font-weight: 600; }
+.ch-label { fill: var(--ch-text); font-size: 11px; font-weight: 700; paint-order: stroke; stroke: var(--ch-bg); stroke-width: 3px; stroke-linejoin: round; }
+.ch-ring { fill: none; stroke: var(--ch-text); stroke-width: 1.5; }
+.ch-end { text-anchor: end; }
+.ch-mid { text-anchor: middle; }
+
+.pr-graph { margin-bottom: 4mm; }
+.pr-graph__title { margin-bottom: 1mm; font-size: 10pt; font-weight: 800; letter-spacing: 0.02em; text-transform: uppercase; }
+.pr-graph .chart { border: 1px solid #222; }
+.pr-graph__note { margin-top: 1mm; font-size: 8pt; color: #222; }
+
 /* ---------- Printed report: A4 portrait, always light, built by dashboard.js ---------- */
 /* Kept off-screen (but laid out, so rows can be measured) until the report is printed. */
 .print-root { position: absolute; left: -10000px; top: 0; width: 210mm; visibility: hidden; pointer-events: none; }

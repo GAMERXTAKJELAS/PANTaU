@@ -57,6 +57,7 @@
     $('pageSub').textContent = titles[name][1];
     if (location.hash !== '#' + name) window.history.replaceState(null, '', '#' + name);
     window.scrollTo(0, 0);
+    if (name === 'dashboard' && (lastLoaded || loadFailed)) renderGraph(); // the graph is measured while visible
   }
 
   navButtons.forEach(function (btn) {
@@ -715,6 +716,7 @@
     }
 
     renderLatest();
+    renderGraph();
     renderHistory();
     updatePrintSummary();
     if (manual) buttons.forEach(function (btn) { P.setBusy(btn, false); });
@@ -734,6 +736,117 @@
   setInterval(function () {
     if (document.visibilityState === 'visible') loadReadings();
   }, REFRESH_MS);
+
+  /* ---------- Graph on the Dashboard (the chart itself is drawn by graph.js) ---------- */
+  var Graph = window.PANTaUGraph;
+  var GRAPH_PERIOD_KEY = 'pantau.graphPeriod';
+  var graphPeriod = '7';
+  var lastChartWidth = 0;
+  try {
+    var savedPeriod = localStorage.getItem(GRAPH_PERIOD_KEY);
+    if (savedPeriod === '7' || savedPeriod === '30' || savedPeriod === 'all') graphPeriod = savedPeriod;
+  } catch (e) { /* ignore */ }
+
+  function showChartTip(box, tip, c) {
+    tip.replaceChildren();
+    c.p.tip.forEach(function (line, i) { tip.append(i === 0 ? el('strong', null, line) : el('span', null, line)); });
+    tip.hidden = false;
+    var left = c.x + 14;
+    var top = c.y - 12;
+    if (left + tip.offsetWidth > box.clientWidth) left = c.x - 14 - tip.offsetWidth;
+    if (left < 0) left = 0;
+    if (top + tip.offsetHeight > box.clientHeight) top = box.clientHeight - tip.offsetHeight;
+    if (top < 0) top = 0;
+    tip.style.left = left + 'px';
+    tip.style.top = top + 'px';
+  }
+
+  function nearestPoint(pts, x, y) {
+    var best = null;
+    var bestD = 24 * 24;
+    pts.forEach(function (c) {
+      var d = (c.x - x) * (c.x - x) + (c.y - y) * (c.y - y);
+      if (d < bestD) { bestD = d; best = c; }
+    });
+    return best;
+  }
+
+  function renderGraph() {
+    var box = $('chartBox');
+    var empty = $('chartEmpty');
+    var note = $('chartNote');
+    if (!box || !Graph) return;
+
+    document.querySelectorAll('#graphPeriod [data-period]').forEach(function (btn) {
+      btn.setAttribute('aria-pressed', String(btn.getAttribute('data-period') === graphPeriod));
+    });
+
+    var since = graphPeriod === 'all' ? 0 : Date.now() - Number(graphPeriod) * 24 * 60 * 60 * 1000;
+    var data = Graph.chartPoints(readings, since);
+    var any = ['sys', 'dia', 'spo2', 'glu'].some(function (id) { return data[id].length > 0; });
+    if (!any) {
+      box.replaceChildren();
+      note.textContent = '';
+      lastChartWidth = 0;
+      empty.hidden = false;
+      empty.textContent = loadFailed
+        ? 'Readings could not be loaded.'
+        : readings.length
+          ? 'No readings in this period. Choose “Last 30 days” or “All”.'
+          : 'No readings yet. The graph appears after your first reading.';
+      return;
+    }
+    empty.hidden = true;
+
+    var width = Math.floor(box.clientWidth);
+    if (width < 200) return; // the Dashboard is not visible right now
+    var chart = Graph.buildChart(data, { width: width, height: width < 520 ? 300 : 340, print: false });
+    if (!chart) return;
+    lastChartWidth = width;
+
+    var tip = el('div', 'chart-tip');
+    tip.hidden = true;
+    tip.setAttribute('role', 'status');
+    box.replaceChildren(chart.svg, tip);
+    note.textContent = chart.note + ' Hover or tap a point for its details.';
+
+    function onPoint(e) {
+      var rect = chart.svg.getBoundingClientRect();
+      var c = nearestPoint(chart.pts, e.clientX - rect.left, e.clientY - rect.top);
+      if (!c) { tip.hidden = true; chart.ring.setAttribute('visibility', 'hidden'); return; }
+      chart.ring.setAttribute('cx', c.x);
+      chart.ring.setAttribute('cy', c.y);
+      chart.ring.setAttribute('visibility', 'visible');
+      showChartTip(box, tip, c);
+    }
+    chart.svg.addEventListener('pointermove', onPoint);
+    chart.svg.addEventListener('pointerdown', onPoint);
+    chart.svg.addEventListener('pointerleave', function (e) {
+      if (e.pointerType === 'touch') return; // keep the details open after a tap
+      tip.hidden = true;
+      chart.ring.setAttribute('visibility', 'hidden');
+    });
+  }
+
+  document.querySelectorAll('#graphPeriod [data-period]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      graphPeriod = btn.getAttribute('data-period');
+      try { localStorage.setItem(GRAPH_PERIOD_KEY, graphPeriod); } catch (e) { /* ignore */ }
+      renderGraph();
+    });
+  });
+
+  // Redraw when the width changes (phone turned, window resized, sidebar changes).
+  (function watchChartWidth() {
+    var box = $('chartBox');
+    if (!box) return;
+    function check() {
+      var width = Math.floor(box.clientWidth);
+      if (width >= 200 && width !== lastChartWidth && (lastLoaded || loadFailed)) renderGraph();
+    }
+    if (window.ResizeObserver) new ResizeObserver(check).observe(box);
+    else window.addEventListener('resize', check);
+  })();
 
   /* ---------- Print / Export PDF ----------
      The printed report is built here as A4 portrait pages. Because the site decides where each page ends,
@@ -898,6 +1011,16 @@
     return head;
   }
 
+  // The graph for the printed report: the same chart, always light, for the entries being printed.
+  function printGraphBlock(entries) {
+    if (!Graph || !$('printGraph').checked) return null;
+    var chart = Graph.buildChart(Graph.chartPoints(entries, 0), { width: PRINT_COLS_PX.reduce(function (a, b) { return a + b; }, 0), height: 300, print: true });
+    if (!chart) return null;
+    var wrap = el('div', 'pr-graph');
+    wrap.append(el('div', 'pr-graph__title', 'Readings over time'), chart.svg, el('div', 'pr-graph__note', chart.note));
+    return wrap;
+  }
+
   // Builds the A4 pages inside #printRoot. Returns false when there is nothing to print.
   function buildPrintReport() {
     var root = $('printRoot');
@@ -938,9 +1061,13 @@
     var header = printHeader(entries);
     var probe = el('div', 'print-page print-probe');
     var probeTable = printTable(items.map(function (item) { return item.tr; }));
-    probe.append(header, probeTable);
+    var probeGraph = printGraphBlock(entries);
+    probe.append(header);
+    if (probeGraph) probe.append(probeGraph);
+    probe.append(probeTable);
     root.append(probe);
     var headerH = header.offsetHeight + (parseFloat(getComputedStyle(header).marginBottom) || 0);
+    var graphH = probeGraph ? probeGraph.offsetHeight + (parseFloat(getComputedStyle(probeGraph).marginBottom) || 0) : 0;
     var theadH = probeTable.tHead.offsetHeight;
     items.forEach(function (item) { item.h = item.tr.offsetHeight; });
 
@@ -950,7 +1077,7 @@
     var used = 0;
     function startPage() {
       pages.push([]);
-      used = theadH + (pages.length === 1 ? headerH : 0);
+      used = theadH + (pages.length === 1 ? headerH + graphH : 0);
     }
     startPage();
     items.forEach(function (item, i) {
@@ -968,7 +1095,11 @@
     root.replaceChildren();
     pages.forEach(function (rows, index) {
       var page = el('section', 'print-page');
-      if (index === 0) page.append(printHeader(entries));
+      if (index === 0) {
+        page.append(printHeader(entries));
+        var graphBlock = printGraphBlock(entries);
+        if (graphBlock) page.append(graphBlock);
+      }
       page.append(printTable(rows));
       var footer = el('div', 'pr-footer');
       footer.append(
