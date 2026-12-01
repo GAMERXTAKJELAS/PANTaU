@@ -745,7 +745,7 @@
   var PAGE_FOOTER_MM = 18;
   var PAGE_SAFETY_MM = 5;
   var PX_PER_MM = 96 / 25.4;
-  var PRINT_COLS_MM = [21, 16, 30, 30, 26, 25, 38]; // Date, Time, BP 1, BP 2, Oximeter, Glucose, Note = 186 mm
+  var PRINT_COLS_PX = [80, 60, 112, 112, 98, 94, 146]; // Date, Time, BP 1, BP 2, Oximeter, Glucose, Note = 702 px (whole pixels, so every line prints)
   var savedTitle = null;
   var keyFormat = new Intl.DateTimeFormat('en-CA', { timeZone: P.TIMEZONE, year: 'numeric', month: '2-digit', day: '2-digit' });
 
@@ -865,9 +865,9 @@
   function printTable(rows) {
     var table = el('table', 'print-table');
     var cols = document.createElement('colgroup');
-    PRINT_COLS_MM.forEach(function (w) {
+    PRINT_COLS_PX.forEach(function (w) {
       var col = document.createElement('col');
-      col.style.width = w + 'mm';
+      col.style.width = w + 'px';
       cols.append(col);
     });
     var tbody = el('tbody');
@@ -928,7 +928,7 @@
       if (item.type !== 'group') return;
       var tr = el('tr', 'group-row');
       var td = el('td', null, item.group.label);
-      td.colSpan = PRINT_COLS_MM.length;
+      td.colSpan = PRINT_COLS_PX.length;
       td.append(el('span', null, ' · ' + item.group.count + (item.group.count === 1 ? ' entry' : ' entries')));
       tr.append(td);
       item.tr = tr;
