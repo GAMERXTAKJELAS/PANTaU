@@ -493,8 +493,7 @@ td.note { white-space: normal; min-width: 150px; }
   --ch-grid: #d7d7d7;
   --ch-axis: #8a9494;
   --ch-bg: #f2f2f2;
-  --ch-sys: #c2410c;
-  --ch-dia: #1d4ed8;
+  --ch-map: #c2410c;
   --ch-spo2: #15803d;
   --ch-glu: #7e22ce;
 }
@@ -504,8 +503,7 @@ td.note { white-space: normal; min-width: 150px; }
   --ch-grid: #393939;
   --ch-axis: #7d7d7d;
   --ch-bg: #252525;
-  --ch-sys: #ff9b54;
-  --ch-dia: #74c0fc;
+  --ch-map: #ff9b54;
   --ch-spo2: #8ce99a;
   --ch-glu: #e599f7;
 }
@@ -517,8 +515,7 @@ td.note { white-space: normal; min-width: 150px; }
   --ch-grid: #cfcfcf;
   --ch-axis: #333;
   --ch-bg: #fff;
-  --ch-sys: #c2410c;
-  --ch-dia: #1d4ed8;
+  --ch-map: #c2410c;
   --ch-spo2: #15803d;
   --ch-glu: #7e22ce;
 }
@@ -537,6 +534,21 @@ td.note { white-space: normal; min-width: 150px; }
 .pr-graph__title { margin-bottom: 1mm; font-size: 10pt; font-weight: 800; letter-spacing: 0.02em; text-transform: uppercase; }
 .pr-graph .chart { border: 1px solid #222; }
 .pr-graph__note { margin-top: 1mm; font-size: 8pt; color: #222; }
+
+/* ---------- Home page: device picture, mean pressure section, references ---------- */
+.devices-figure { display: block; width: 100%; max-width: 760px; height: auto; margin: 0 auto 1.5rem; border-radius: var(--radius); }
+.map-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 1.75rem; align-items: center; }
+.figure-link { display: block; color: inherit; text-decoration: none; }
+.figure-link img { display: block; width: 100%; height: auto; border-radius: var(--radius); }
+.figure-link span { display: block; margin-top: 0.5rem; font-weight: 700; color: var(--link); text-decoration: underline; }
+.map-text p + p { margin-top: 0.75rem; }
+.map-text .btn { margin-top: 1rem; }
+.formula { padding: 0.8rem 1rem; background: var(--cffy-theme-surface-a10); border-radius: 12px; font-weight: 700; }
+.refs { margin-top: 2.25rem; font-size: 0.92rem; color: var(--text-muted); }
+.refs h3 { margin-bottom: 0.5rem; font-size: 1rem; color: var(--text); }
+.refs ol { margin: 0; padding-left: 1.3rem; }
+.refs li + li { margin-top: 0.4rem; }
+@media (max-width: 900px) { .map-grid { grid-template-columns: minmax(0, 1fr); } }
 
 /* ---------- Printed report: A4 portrait, always light, built by dashboard.js ---------- */
 /* Kept off-screen (but laid out, so rows can be measured) until the report is printed. */

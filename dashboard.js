@@ -783,7 +783,7 @@
 
     var since = graphPeriod === 'all' ? 0 : Date.now() - Number(graphPeriod) * 24 * 60 * 60 * 1000;
     var data = Graph.chartPoints(readings, since);
-    var any = ['sys', 'dia', 'spo2', 'glu'].some(function (id) { return data[id].length > 0; });
+    var any = ['map', 'spo2', 'glu'].some(function (id) { return data[id].length > 0; });
     if (!any) {
       box.replaceChildren();
       note.textContent = '';

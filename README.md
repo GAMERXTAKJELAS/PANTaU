@@ -15,7 +15,7 @@ PANTaU allows users to log vitals readings alongside contextual notes, keep a ti
 ## Core Features
 
 ### Home Page & Theme
-* **Home Page:** `index.html` introduces PANTaU and links to the account page. A signed-in user who opens it goes straight to the dashboard, and logging out returns here.
+* **Home Page:** `index.html` introduces PANTaU (with a picture of the three devices and a mean pressure explanation with references) and links to the account page. A signed-in user who opens it goes straight to the dashboard, and logging out returns here.
 * **Light / Dark Theme:** A theme button on every page. The choice is remembered in the browser, and printed reports always stay light.
 
 ### Authentication & User Profiling
@@ -36,10 +36,11 @@ PANTaU allows users to log vitals readings alongside contextual notes, keep a ti
 * **Automatic Timestamping:** Every reading is time-stamped automatically (when it is saved for now, or when submitted) and shown in Malaysia time (UTC+8).
 
 ### Graph (User Dashboard)
-* **Readings Over Time:** One line chart under the latest readings. Systolic, diastolic and SpO₂ use the left axis (mmHg and %), glucose uses the right axis (mmol/L). Each reading is a labelled point, and a device with no data in the period is left out.
+* **Readings Over Time:** One line chart under the latest readings, with one line per device. Blood pressure is drawn as **mean pressure (MAP)** = diastolic + (systolic − diastolic) ÷ 3, one point for each reading. MAP and SpO₂ use the left axis (mmHg and %), glucose uses the right axis (mmol/L). Each reading is a labelled point, and a device with no data in the period is left out.
 * **Periods:** Last 7 days (default), Last 30 days, or All.
-* **Details on Hover/Tap:** Value, exact time, reading number, pulse and note.
-* **Readable in Black and White:** Each line has its own marker shape and line style. It is drawn as inline SVG, with no external library, and follows the light/dark theme.
+* **Details on Hover/Tap:** The full systolic/diastolic numbers, pulse (BPM), exact time, reading number and note.
+* **Readable in Print:** All points are circles and colour tells the lines apart; the glucose line is also dotted. It is drawn as inline SVG, with no external library, and follows the light/dark theme.
+* **References:** The home page explains mean pressure, with a diagram that links to the source and a reference list (LibreTexts for the formula and usual range, American Heart Association for taking two readings a minute apart).
 
 ### History & Reporting
 * **Personal History Log:** Shows every submission, newest first, with date, time, all device readings and the note. A table on computers and cards on phones.

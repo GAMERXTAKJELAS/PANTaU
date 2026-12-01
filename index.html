@@ -7,7 +7,7 @@
   <title>PANTaU</title>
   <link rel="icon" type="image/svg+xml" href="PANTaU.svg">
   <script src="theme.js"></script>
-  <link rel="stylesheet" href="index.css">
+  <link rel="stylesheet" href="index.css?v=20261203">
 </head>
 <body class="home">
 
@@ -20,6 +20,7 @@
 
       <nav class="site-nav" aria-label="Page sections">
         <a href="#devices">Devices</a>
+        <a href="#map">Mean pressure</a>
         <a href="#how">How it works</a>
       </nav>
 
@@ -55,6 +56,7 @@
           <p class="eyebrow">Devices</p>
           <h2 class="section__title">Supported devices &amp; metrics</h2>
         </div>
+        <img class="devices-figure" src="devices.svg" width="760" height="260" alt="Drawings of the three supported devices: a blood pressure monitor, a finger pulse oximeter and a blood glucose monitor.">
         <div class="feature-grid">
           <article class="feature-card">
             <div class="feature-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div>
@@ -71,6 +73,37 @@
             <h3>Blood Glucose Monitor</h3>
             <p>Log blood sugar levels defaulting to Malaysia's standard mmol/L (with mg/dL option).</p>
           </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Mean pressure (how blood pressure is drawn on the graph) -->
+    <section class="section" id="map">
+      <div class="container">
+        <div class="section__head">
+          <p class="eyebrow">Graph</p>
+          <h2 class="section__title">Blood pressure on the graph: mean pressure</h2>
+        </div>
+        <div class="map-grid">
+          <a class="figure-link" href="https://med.libretexts.org/Courses/Chabot_College/BIOS15%3A_Anatomy_and_Physiology_Textbook/19%3A_Optional_Reading/19.08%3A_Mean_Arterial_Pressure_and_Pulse_Pressure" target="_blank" rel="noopener noreferrer">
+            <img src="map-diagram.svg" width="700" height="290" alt="A blood pressure wave between the systolic value 102 and the diastolic value 66, with the mean pressure line at 78 mmHg.">
+            <span>Read more about mean arterial pressure (opens a new tab)</span>
+          </a>
+          <div class="map-text">
+            <p>A blood pressure reading has two numbers, for example 102/66. To keep the graph clear, PANTaU draws each blood pressure reading as one point called the <strong>mean pressure</strong> (mean arterial pressure, MAP): the average pressure in the arteries during a heartbeat.</p>
+            <p class="formula">MAP = diastolic + (systolic &minus; diastolic) &divide; 3</p>
+            <p>Example: 102/66 gives 66 + (102 &minus; 66) &divide; 3 = 78 mmHg. A textbook source gives 70&ndash;110 mmHg as the usual range, and a MAP that stays below 60 mmHg for a long time may mean the pressure is too low for the body.</p>
+            <p>The full numbers (systolic, diastolic and pulse) always stay in the History table and appear when you hover over or tap a point on the graph. This is general information, not a diagnosis. Please ask your doctor what is right for you.</p>
+            <a class="btn btn--outline" href="https://med.libretexts.org/Courses/Chabot_College/BIOS15%3A_Anatomy_and_Physiology_Textbook/19%3A_Optional_Reading/19.08%3A_Mean_Arterial_Pressure_and_Pulse_Pressure" target="_blank" rel="noopener noreferrer">Learn more</a>
+          </div>
+        </div>
+
+        <div class="refs" id="references">
+          <h3>References</h3>
+          <ol>
+            <li>LibreTexts Medicine. <em>Mean Arterial Pressure and Pulse Pressure</em> (formula and usual range). <a href="https://med.libretexts.org/Courses/Chabot_College/BIOS15%3A_Anatomy_and_Physiology_Textbook/19%3A_Optional_Reading/19.08%3A_Mean_Arterial_Pressure_and_Pulse_Pressure" target="_blank" rel="noopener noreferrer">med.libretexts.org</a></li>
+            <li>American Heart Association. <em>Monitoring Your Blood Pressure at Home</em> (two readings, one minute apart). <a href="https://www.heart.org/en/health-topics/high-blood-pressure/understanding-blood-pressure-readings/monitoring-your-blood-pressure-at-home" target="_blank" rel="noopener noreferrer">heart.org</a></li>
+          </ol>
         </div>
       </div>
     </section>

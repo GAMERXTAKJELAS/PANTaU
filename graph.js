@@ -10,12 +10,11 @@
   var MALAYSIA_OFFSET = 8 * HOUR;
   var MMOL_DIVISOR = 18; // mg/dL ÷ 18 = mmol/L
 
-  // One line per device reading. Shape, fill and dash differ so the chart still reads in black and white.
+  // One line per device: blood pressure (as mean pressure), oximeter SpO₂ and glucose. All points are circles; the colour tells them apart (the glucose line is also dotted).
   var SERIES = [
-    { id: 'sys', name: 'Systolic', unit: 'mmHg', axis: 'L', color: '--ch-sys', shape: 'circle', hollow: false, dash: '', prefer: ['up', 'right', 'left', 'down'] },
-    { id: 'dia', name: 'Diastolic', unit: 'mmHg', axis: 'L', color: '--ch-dia', shape: 'square', hollow: true, dash: '7 4', prefer: ['down', 'right', 'left', 'up'] },
-    { id: 'spo2', name: 'SpO₂', unit: '%', axis: 'L', color: '--ch-spo2', shape: 'triangle', hollow: false, dash: '', prefer: ['up', 'down', 'right', 'left'] },
-    { id: 'glu', name: 'Glucose', unit: 'mmol/L', axis: 'R', color: '--ch-glu', shape: 'diamond', hollow: true, dash: '2 4', prefer: ['up', 'down', 'right', 'left'] }
+    { id: 'map', name: 'Mean pressure', unit: 'mmHg', axis: 'L', color: '--ch-map', shape: 'circle', hollow: false, dash: '', prefer: ['up', 'down', 'right', 'left'] },
+    { id: 'spo2', name: 'SpO₂', unit: '%', axis: 'L', color: '--ch-spo2', shape: 'circle', hollow: false, dash: '', prefer: ['up', 'down', 'right', 'left'] },
+    { id: 'glu', name: 'Glucose', unit: 'mmol/L', axis: 'R', color: '--ch-glu', shape: 'circle', hollow: false, dash: '2 4', prefer: ['up', 'down', 'right', 'left'] }
   ];
 
   var dayKeyFormat = new Intl.DateTimeFormat('en-CA', { timeZone: P.TIMEZONE, year: 'numeric', month: '2-digit', day: '2-digit' });
@@ -40,7 +39,7 @@
   // Builds the points of each line from the readings. `since` (ms) drops older points; 0 keeps all.
   // Every point has its own time (the time of that single reading), a value to plot, and the text for its tooltip.
   function chartPoints(list, since) {
-    var out = { sys: [], dia: [], spo2: [], glu: [] };
+    var out = { map: [], spo2: [], glu: [] };
 
     function stamp(r, field) {
       var d = P.toDate(r[field] || r.measured_at || r.created_at);
@@ -62,10 +61,11 @@
         var dia = r['bp' + n + '_diastolic'];
         var t = stamp(r, 'bp' + n + '_at');
         if (t == null) return;
-        var rest = ['Reading ' + n + ' · ' + sys + '/' + dia + ' mmHg · BPM ' + r['bp' + n + '_bpm'], when(t)];
-        if (r.note) rest.push(r.note);
-        add('sys', t, sys, ['Systolic ' + sys + ' mmHg'].concat(rest));
-        add('dia', t, dia, ['Diastolic ' + dia + ' mmHg'].concat(rest));
+        // Mean arterial pressure: diastolic + (systolic - diastolic) / 3. Each reading gets its own point.
+        var mean = dia + (sys - dia) / 3;
+        var tip = ['Mean pressure ' + Math.round(mean) + ' mmHg', 'Reading ' + n + ': ' + sys + '/' + dia + ' mmHg · BPM ' + r['bp' + n + '_bpm'], when(t)];
+        if (r.note) tip.push(r.note);
+        add('map', t, mean, tip);
       });
 
       if (r.spo2 != null) {
@@ -229,7 +229,7 @@
     function yAt(axis, v) { return bottom - (v - axis.min) / (axis.max - axis.min) * plotH; }
 
     var leftUnits = [];
-    if (present.some(function (s) { return s.id === 'sys' || s.id === 'dia'; })) leftUnits.push('mmHg');
+    if (present.some(function (s) { return s.id === 'map'; })) leftUnits.push('mmHg');
     if (present.some(function (s) { return s.id === 'spo2'; })) leftUnits.push('%');
 
     var counts = present.map(function (s) { return s.name + ' ' + data[s.id].length; }).join(', ');
@@ -331,7 +331,10 @@
     svg.append(ring);
 
     var converted = data.glu.some(function (p) { return p.converted; });
-    var note = 'Times are Malaysia time (UTC+8). Pulse (BPM) is shown in the table.' + (converted ? ' Glucose in mg/dL is converted to mmol/L (÷18) for the chart.' : '');
+    var note = 'Times are Malaysia time (UTC+8).' +
+      (data.map.length ? ' Blood pressure is drawn as mean pressure = diastolic + (systolic − diastolic) ÷ 3.' : '') +
+      ' Pulse (BPM) is shown in the table.' +
+      (converted ? ' Glucose in mg/dL is converted to mmol/L (÷18) for the chart.' : '');
     return { svg: svg, pts: pts, ring: ring, note: note };
   }
 
