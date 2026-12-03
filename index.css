@@ -536,7 +536,7 @@ td.note { white-space: normal; min-width: 150px; }
 .pr-graph__note { margin-top: 1mm; font-size: 8pt; color: #222; }
 
 /* ---------- Home page: device slideshow ---------- */
-.coverflow { --cf-size: min(300px, 56vw); max-width: 900px; margin: 0 auto 2rem; }
+.coverflow { --cf-size: min(440px, 74vw); max-width: 1000px; margin: 0 auto 2rem; }
 .cf-stage { position: relative; height: calc(var(--cf-size) + 48px); overflow: hidden; touch-action: pan-y; }
 .cf-slide {
   position: absolute;
@@ -557,8 +557,8 @@ td.note { white-space: normal; min-width: 150px; }
 }
 .cf-slide img { display: block; width: 100%; height: 100%; object-fit: contain; -webkit-user-drag: none; user-select: none; }
 .cf-slide[data-pos="center"] { z-index: 3; transform: none; cursor: default; }
-.cf-slide[data-pos="left"] { z-index: 2; transform: translateX(-78%) scale(0.66); opacity: 0.8; }
-.cf-slide[data-pos="right"] { z-index: 2; transform: translateX(78%) scale(0.66); opacity: 0.8; }
+.cf-slide[data-pos="left"] { z-index: 2; transform: translateX(-68%) scale(0.62); opacity: 0.8; }
+.cf-slide[data-pos="right"] { z-index: 2; transform: translateX(68%) scale(0.62); opacity: 0.8; }
 .cf-slide[data-pos="hidden-left"] { z-index: 1; transform: translateX(-30%) scale(0.5); opacity: 0; pointer-events: none; }
 .cf-slide[data-pos="hidden-right"] { z-index: 1; transform: translateX(30%) scale(0.5); opacity: 0; pointer-events: none; }
 .cf-caption { margin-top: 0.25rem; text-align: center; font-size: 1.05rem; font-weight: 800; }
