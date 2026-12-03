@@ -15,7 +15,7 @@ PANTaU allows users to log vitals readings alongside contextual notes, keep a ti
 ## Core Features
 
 ### Home Page & Theme
-* **Home Page:** `index.html` introduces PANTaU (with a picture of the three devices and a mean pressure explanation with references) and links to the account page. A signed-in user who opens it goes straight to the dashboard, and logging out returns here.
+* **Home Page:** `index.html` introduces PANTaU (with an automatic slideshow of device photos from the `img` folder, and a mean pressure explanation with references) and links to the account page. A signed-in user who opens it goes straight to the dashboard, and logging out returns here.
 * **Light / Dark Theme:** A theme button on every page. The choice is remembered in the browser, and printed reports always stay light.
 
 ### Authentication & User Profiling

@@ -7,7 +7,7 @@
   <title>PANTaU</title>
   <link rel="icon" type="image/svg+xml" href="PANTaU.svg">
   <script src="theme.js"></script>
-  <link rel="stylesheet" href="index.css?v=20261203">
+  <link rel="stylesheet" href="index.css?v=20261204">
 </head>
 <body class="home">
 
@@ -56,7 +56,23 @@
           <p class="eyebrow">Devices</p>
           <h2 class="section__title">Supported devices &amp; metrics</h2>
         </div>
-        <img class="devices-figure" src="devices.svg" width="760" height="260" alt="Drawings of the three supported devices: a blood pressure monitor, a finger pulse oximeter and a blood glucose monitor.">
+        <div class="coverflow" id="coverflow" role="region" aria-roledescription="carousel" aria-label="Supported devices" tabindex="0">
+          <div class="cf-stage">
+            <figure class="cf-slide" data-label="Blood pressure monitor"><img src="img/blood-pressure-monitor.jpg" alt="Blood pressure monitor" decoding="async" draggable="false"></figure>
+            <figure class="cf-slide" data-label="Finger oximeter"><img src="img/oximeter.jpg" alt="Finger oximeter" decoding="async" draggable="false"></figure>
+            <figure class="cf-slide" data-label="Blood glucose monitor"><img src="img/glucose-monitor.webp" alt="Blood glucose monitor" decoding="async" draggable="false"></figure>
+            <figure class="cf-slide" data-label="Blood pressure monitor"><img src="img/blood-pressure-monitor2.png" alt="Blood pressure monitor" decoding="async" draggable="false"></figure>
+            <figure class="cf-slide" data-label="Finger oximeter"><img src="img/oximeter2.jpg" alt="Finger oximeter" decoding="async" draggable="false"></figure>
+            <figure class="cf-slide" data-label="Blood glucose monitor"><img src="img/glucose-monitor2.jpg" alt="Blood glucose monitor" decoding="async" draggable="false"></figure>
+          </div>
+          <p class="cf-caption" id="cfCaption" aria-live="polite"></p>
+          <div class="cf-controls">
+            <button type="button" class="icon-btn" id="cfPrev" aria-label="Previous photo"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg></button>
+            <div class="cf-dots" id="cfDots"></div>
+            <button type="button" class="icon-btn" id="cfNext" aria-label="Next photo"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg></button>
+            <button type="button" class="icon-btn" id="cfPause" aria-label="Pause slideshow"><svg class="cf-ic-pause" viewBox="0 0 24 24" aria-hidden="true"><line x1="9" y1="5" x2="9" y2="19"/><line x1="15" y1="5" x2="15" y2="19"/></svg><svg class="cf-ic-play" viewBox="0 0 24 24" aria-hidden="true" hidden><polygon points="7 4 19 12 7 20 7 4"/></svg></button>
+          </div>
+        </div>
         <div class="feature-grid">
           <article class="feature-card">
             <div class="feature-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div>
@@ -145,5 +161,6 @@
 
   <script src="common.js"></script>
   <script src="index.js"></script>
+  <script src="carousel.js?v=20261204"></script>
 </body>
 </html>

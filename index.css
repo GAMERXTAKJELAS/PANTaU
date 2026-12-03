@@ -535,8 +535,41 @@ td.note { white-space: normal; min-width: 150px; }
 .pr-graph .chart { border: 1px solid #222; }
 .pr-graph__note { margin-top: 1mm; font-size: 8pt; color: #222; }
 
-/* ---------- Home page: device picture, mean pressure section, references ---------- */
-.devices-figure { display: block; width: 100%; max-width: 760px; height: auto; margin: 0 auto 1.5rem; border-radius: var(--radius); }
+/* ---------- Home page: device slideshow ---------- */
+.coverflow { --cf-size: min(300px, 56vw); max-width: 900px; margin: 0 auto 2rem; }
+.cf-stage { position: relative; height: calc(var(--cf-size) + 48px); overflow: hidden; touch-action: pan-y; }
+.cf-slide {
+  position: absolute;
+  top: 18px;
+  left: 50%;
+  width: var(--cf-size);
+  height: var(--cf-size);
+  margin: 0 0 0 calc(var(--cf-size) / -2);
+  display: grid;
+  place-items: center;
+  padding: 14px;
+  background: #fff;
+  border: 1px solid var(--cffy-theme-surface-a30);
+  border-radius: var(--radius);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+  cursor: pointer;
+  transition: transform 0.6s ease, opacity 0.6s ease;
+}
+.cf-slide img { display: block; width: 100%; height: 100%; object-fit: contain; -webkit-user-drag: none; user-select: none; }
+.cf-slide[data-pos="center"] { z-index: 3; transform: none; cursor: default; }
+.cf-slide[data-pos="left"] { z-index: 2; transform: translateX(-78%) scale(0.66); opacity: 0.8; }
+.cf-slide[data-pos="right"] { z-index: 2; transform: translateX(78%) scale(0.66); opacity: 0.8; }
+.cf-slide[data-pos="hidden-left"] { z-index: 1; transform: translateX(-30%) scale(0.5); opacity: 0; pointer-events: none; }
+.cf-slide[data-pos="hidden-right"] { z-index: 1; transform: translateX(30%) scale(0.5); opacity: 0; pointer-events: none; }
+.cf-caption { margin-top: 0.25rem; text-align: center; font-size: 1.05rem; font-weight: 800; }
+.cf-controls { display: flex; align-items: center; justify-content: center; gap: 0.4rem; margin-top: 0.5rem; }
+.cf-dots { display: flex; }
+.cf-dot { display: grid; place-items: center; width: 26px; height: 26px; padding: 0; border: 0; background: transparent; cursor: pointer; }
+.cf-dot::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--cffy-theme-surface-a40); }
+.cf-dot[aria-current="true"]::before { background: var(--cffy-theme-primary-a20); transform: scale(1.3); }
+@media (prefers-reduced-motion: reduce) { .cf-slide { transition: none; } }
+
+/* ---------- Home page: mean pressure section, references ---------- */
 .map-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 1.75rem; align-items: center; }
 .figure-link { display: block; color: inherit; text-decoration: none; }
 .figure-link img { display: block; width: 100%; height: auto; border-radius: var(--radius); }
